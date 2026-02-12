@@ -275,6 +275,28 @@
       color: #0c5460;
     }
     
+    .case-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.5rem;
+      font-size: 0.7rem;
+      color: #666;
+      background: #f8f9fa;
+      padding: 0.25rem 0.5rem;
+      border-radius: 4px;
+    }
+    
+    .case-id {
+      font-weight: 600;
+      color: #495057;
+    }
+    
+    .case-path {
+      font-family: 'Courier New', monospace;
+      color: #6c757d;
+    }
+    
     .timestamp {
       color: #999;
     }
@@ -483,17 +505,26 @@
           return;
         }
         
-        // Deduplicate cases by image_path + ocr_text combination
-        const uniqueCases = [];
-        const seenCombinations = new Set();
+        // Debug: Show all cases for debugging
+        console.log('All cases from API:', cases);
+        console.log('Total cases loaded:', cases.length);
+        
+        // Deduplicate cases by image_path - keep only the latest case per image
+        const latestCasesByImage = {};
         
         for (const case_ of cases) {
-          const combination = `${case_.image_path}|${case_.ocr_text}`;
-          if (!seenCombinations.has(combination)) {
-            seenCombinations.add(combination);
-            uniqueCases.push(case_);
+          const imagePath = case_.image_path;
+          // Keep the case with the most recent timestamp (or highest ID if timestamps are equal)
+          if (!latestCasesByImage[imagePath] || 
+              case_.timestamp > latestCasesByImage[imagePath].timestamp ||
+              (case_.timestamp === latestCasesByImage[imagePath].timestamp && case_.id > latestCasesByImage[imagePath].id)) {
+            latestCasesByImage[imagePath] = case_;
           }
         }
+        
+        const uniqueCases = Object.values(latestCasesByImage);
+        console.log('Deduplicated cases (latest per image):', uniqueCases);
+        console.log('Unique images:', uniqueCases.length);
         
         // Sort by confidence (lowest confidence first - most problematic)
         uniqueCases.sort((a, b) => a.confidence - b.confidence);
@@ -533,6 +564,10 @@
                 No Image
               </div>
               <div class="case-content">
+                <div class="case-header">
+                  <span class="case-id">🆔 ID: ${case_.id}</span>
+                  <span class="case-path">${case_.image_path.split('/').pop()}</span>
+                </div>
                 <div class="case-text" onclick="makeEditable(this, event)" data-original-text="${case_.ocr_text.replace(/"/g, '&quot;')}">"${case_.ocr_text}"</div>
                 <div class="case-meta">
                   <span class="confidence ${confidenceClass}">${confidencePercent}%</span>
