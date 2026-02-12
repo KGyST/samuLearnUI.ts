@@ -507,6 +507,14 @@
           const timestamp = formatTimestamp(case_.timestamp);
           const imageUrl = formatImagePath(case_.image_path);
           
+          // Debug logging
+          console.log('Processing case:', {
+            id: case_.id,
+            ocr_text: case_.ocr_text,
+            image_path: case_.image_path,
+            confidence: case_.confidence
+          });
+          
           // Determine movement status (this would come from backend in real implementation)
           let movementInfo = '';
           if (case_.is_corrected) {
@@ -558,8 +566,11 @@ function makeEditable(element, event) {
     event.stopPropagation();
   }
   
+  console.log('makeEditable called with element:', element);
+  
   // Don't make editable if already editing
   if (element.classList.contains('editing')) {
+    console.log('Element already editing, returning');
     return;
   }
   
@@ -568,9 +579,14 @@ function makeEditable(element, event) {
   
   const originalText = element.getAttribute('data-original-text').replace(/^"|"$/g, '');
   const caseItem = element.closest('.case-item');
-  const caseId = caseItem.getAttribute('data-case-id');
+  const caseId = caseItem ? caseItem.getAttribute('data-case-id') : 'NO_CASE_ID';
   
-  console.log('makeEditable called:', { originalText, caseId });
+  console.log('makeEditable called:', { 
+    originalText, 
+    caseId,
+    caseItem: !!caseItem,
+    elementHTML: element.outerHTML.substring(0, 100)
+  });
   
   element.classList.add('editing');
   
