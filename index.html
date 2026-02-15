@@ -174,14 +174,22 @@
       padding: 0.25rem 0.5rem;
     }
     
-    .case-text-input {
+    .case-model-guess {
+      margin-top: 0.25rem;
+      padding: 0.15rem 0.25rem;
+      background: #f8f9fa;
+      border-radius: 3px;
+      border: 1px solid #e9ecef;
+      opacity: 0.8;
+    }
+    
+    .case-text-model {
       font-family: 'Courier New', monospace;
-      font-size: 1rem;
-      width: 100%;
-      border: 2px solid #856404;
-      border-radius: 4px;
-      padding: 0.25rem 0.5rem;
-      background: #fff3cd;
+      font-size: 0.75rem;
+      color: #6c757d;
+      cursor: default;
+      word-break: break-all;
+      font-weight: normal;
     }
     
     .case-meta {
@@ -569,6 +577,9 @@
                   <span class="case-path">${case_.image_path.split('/').pop()}</span>
                 </div>
                 <div class="case-text" onclick="makeEditable(this, event)" data-original-text="${case_.ocr_text.replace(/"/g, '&quot;')}">"${case_.ocr_text}"</div>
+                <div class="case-model-guess">
+                  <div class="case-text-model" title="Model's current guess">Guess: "${case_.model_prediction || 'N/A'}"</div>
+                </div>
                 <div class="case-meta">
                   <span class="confidence ${confidenceClass}">${confidencePercent}%</span>
                   ${movementInfo}
