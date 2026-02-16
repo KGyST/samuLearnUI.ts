@@ -550,6 +550,7 @@
           console.log('Processing case:', {
             id: case_.id,
             ocr_text: case_.ocr_text,
+            gt_text: case_.gt_text,
             image_path: case_.image_path,
             confidence: case_.confidence
           });
@@ -576,9 +577,9 @@
                   <span class="case-id">🆔 ID: ${case_.id}</span>
                   <span class="case-path">${case_.image_path.split('/').pop()}</span>
                 </div>
-                <div class="case-text" onclick="makeEditable(this, event)" data-original-text="${case_.ocr_text.replace(/"/g, '&quot;')}">"${case_.ocr_text}"</div>
+                <div class="case-text" onclick="makeEditable(this, event)" data-original-text="${(case_.gt_text || '').replace(/"/g, '&quot;')}">"${case_.gt_text || 'No GT - click to add'}"</div>
                 <div class="case-model-guess">
-                  <div class="case-text-model" title="Model's current guess">Guess: "${case_.model_prediction || 'N/A'}"</div>
+                  <div class="case-text-model" title="Model's current guess">Guess: "${case_.ocr_text || 'N/A'}"</div>
                 </div>
                 <div class="case-meta">
                   <span class="confidence ${confidenceClass}">${confidencePercent}%</span>
@@ -738,9 +739,16 @@ function makeEditable(element, event) {
 }
 
 async function refreshData() {
-      // Skip refresh if user is editing
+      // Skip refresh if user is editing (multiple checks for robustness)
       if (isEditing) {
-        console.log('Skipping refresh - user is editing');
+        console.log('Skipping refresh - user is editing (global flag)');
+        return;
+      }
+      
+      // Also check if any input elements exist (active editing)
+      const activeInputs = document.querySelectorAll('.case-text-input');
+      if (activeInputs.length > 0) {
+        console.log('Skipping refresh - active input fields detected');
         return;
       }
       
